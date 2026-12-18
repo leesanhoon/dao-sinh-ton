@@ -10,7 +10,7 @@ window.CONFIG = {
   touch_sens: { value: 0.006, min: 0.001, max: 0.02, step: 0.0005 },
   fov: { value: 78, min: 60, max: 100, step: 1 },
   // The match
-  bots: { value: 24, min: 1, max: 40, step: 1 },
+  bots: { value: 35, min: 1, max: 40, step: 1 },
   plane_height: { value: 200, min: 120, max: 400, step: 10 },
   plane_speed: { value: 70, min: 30, max: 150, step: 5 },
   fall_speed: { value: 55, min: 20, max: 90, step: 1 },        // m/s in free fall
@@ -44,4 +44,16 @@ window.CONFIG = {
   // Loot
   loot_per_house: { value: 4, min: 1, max: 10, step: 1 },
   ammo_per_pile: { value: 1, min: 0.5, max: 3, step: 0.1 },      // × the usual ammo in a pile
+  // Camera
+  tpp_dist: { value: 3.4, min: 1.5, max: 8, step: 0.1 },        // m behind the shoulder in third person
+  // Sniper bullets fly and drop
+  bullet_speed: { value: 380, min: 150, max: 1200, step: 10 },   // m/s
+  bullet_gravity: { value: 9.8, min: 0, max: 30, step: 0.2 },
+  // Jeeps
+  cars: { value: 16, min: 0, max: 40, step: 1 },
+  car_speed: { value: 26, min: 8, max: 50, step: 1 },           // m/s top speed
+  car_accel: { value: 9, min: 2, max: 30, step: 0.5 },
+  car_turn: { value: 1.5, min: 0.3, max: 4, step: 0.1 },        // rad/s at full lock
+  car_hp: { value: 260, min: 50, max: 1000, step: 10 },
+  car_hit: { value: 2.6, min: 0, max: 10, step: 0.1 },          // damage per m/s when a jeep runs someone over
 };

@@ -3,7 +3,7 @@
 ## In your words
 Làm cho tôi game chơi góc nhìn thứ nhất giống pubg
 
-**Pitch:** Nhảy dù xuống một hòn đảo cùng 24 đối thủ máy, nhặt súng trong nhà hoang, chạy trước vòng bo đang thu hẹp và là người cuối cùng còn đứng. *(provisional)*
+**Pitch:** Nhảy dù xuống vùng rừng thông phủ tuyết cùng 35 đối thủ máy, nhân vật khối kiểu đồ chơi, bắn tỉa qua ống ngắm có vạch, lái xe jeep chạy bo, người cuối cùng còn đứng thắng. (Làm lại 18/12 theo clip TikTok Hoon gửi.)
 
 **Genre:** bắn súng góc nhìn thứ nhất sinh tồn (FPS battle royale) với đối thủ máy *(provisional)*
 

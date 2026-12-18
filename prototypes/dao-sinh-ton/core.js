@@ -91,7 +91,8 @@ const ACTIONS = {
   fwd: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
   lookL: ['ArrowLeft'], lookR: ['ArrowRight'], lookU: ['ArrowUp'], lookD: ['ArrowDown'],
   sprint: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], crouch: ['KeyC', 'ControlLeft'],
-  reload: ['KeyR'], use: ['KeyE', 'KeyF'], slot1: ['Digit1'], slot2: ['Digit2'], swap: ['KeyX', 'Wheel'],
+  reload: ['KeyR'], use: ['KeyE', 'KeyF'], slot1: ['Digit1'], slot2: ['Digit2'], swap: ['KeyX', 'WheelUp', 'WheelDown'],
+  view: ['KeyV', 'TouchView'], zoomIn: ['WheelUp'], zoomOut: ['WheelDown'], zoomCycle: ['KeyZ', 'TouchZoom'],
   heal: ['KeyQ'], map: ['KeyM', 'Tab'], fire: ['Mouse0', 'KeyJ'], aim: ['Mouse2', 'KeyK'], aimT: ['TouchAim'],
   ok: ['Enter', 'NumpadEnter'], pause: ['KeyP'], mute: ['KeyN'],
 };
@@ -117,7 +118,7 @@ glCanvas.addEventListener('mousedown', e => {
 });
 addEventListener('mouseup', e => down.delete('Mouse' + e.button));
 addEventListener('mousemove', e => { if (locked) { look.dx += e.movementX; look.dy += e.movementY; } });
-addEventListener('wheel', e => { if (scene === 'play') hit.add('Wheel'); }, { passive: true });
+addEventListener('wheel', e => { if (scene === 'play') hit.add(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); }, { passive: true });
 let wantLock = false;
 function lockPointer() {
   if (touchOn || !glCanvas.requestPointerLock) return;
@@ -247,6 +248,9 @@ const sfx = {
   chute: () => { noise(0.4, 0.4, 900); tone(200, 0.3, 'sine', 0.15, 0, -80); },
   jump: () => noise(0.06, 0.12, 1500),
   step: () => noise(0.04, 0.07, 700),
+  door: () => { noise(0.06, 0.3, 1800); tone(180, 0.08, 'square', 0.12, 0.05); },
+  crash: v => { noise(0.25, clamp(v / 25, 0.2, 0.8), 900); tone(60, 0.2, 'sine', 0.4); },
+  boom: d => { const k = clamp(1 - d / 400, 0, 1); if (k <= 0) return; noise(1.2, 0.9 * k, 500); tone(45, 0.6, 'sine', 0.6 * k, 0, -20); },
   zone: () => [440, 330].forEach((f, i) => tone(f, 0.25, 'square', 0.12, i * 0.25)),
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.17, i * 0.11)),
   lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.2, 'square', 0.17, i * 0.15)),

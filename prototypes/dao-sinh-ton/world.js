@@ -32,7 +32,7 @@ function groundH(x, z) { // matches the drawn terrain triangles exactly
 }
 
 // ---- Places ----------------------------------------------------------------------------------
-const PLACE_NAMES = { port: 'Bến Cảng', radar: 'Trạm Radar', village: ['Xóm Chài', 'Làng Dừa', 'Xóm Mới', 'Chợ Đảo'], farm: ['Nông Trường', 'Trại Gà'] };
+const PLACE_NAMES = { port: 'Bến Băng', radar: 'Trạm Radar', village: ['Làng Tuyết', 'Xóm Thông', 'Đồn Biên', 'Chợ Núi'], farm: ['Trại Gỗ', 'Kho Lúa'] };
 let sites = [], houses = [], spots = [], decor = [];
 function chooseSites() {
   sites = [];
@@ -116,8 +116,8 @@ function wall(along, a0, a1, b0, b1, y0, y1, holes, hex) {
 }
 
 // ---- Buildings -----------------------------------------------------------------------------------
-const WALLS = ['#efe3c2', '#f3d27a', '#e7b9a0', '#cfe3d6', '#f2efe6', '#e9c98f', '#bcd7ea', '#f0c6c6'];
-const ROOFS = ['#b5452e', '#9e3b2a', '#c2643a', '#7d8a94'];
+const WALLS = ['#a5462f', '#93402b', '#8a8f94', '#a3a8ad', '#7a5a3c', '#8b6a48', '#b8b2a6', '#9c4a36']; // brick, concrete, log
+const ROOFS = ['#4a4f55', '#5b3f2e', '#3d4248', '#6b4a35'];
 const SIDES = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 function floorUnder(x0, z0, x1, z1) {
   let m = -99;
@@ -161,6 +161,7 @@ function makeHouse(cx, cz, w, d, doorSides, kind) {
   wall('z', z0 + t, z1 - t, x0, x0 + t, fy, fy + hh, holes.w, wc);
   wall('z', z0 + t, z1 - t, x1 - t, x1, fy, fy + hh, holes.e, wc);
   addBox(x0 - 0.3, fy + hh, z0 - 0.3, x1 + 0.3, fy + hh + 0.3, z1 + 0.3, rc);
+  addBox(x0 - 0.25, fy + hh + 0.3, z0 - 0.25, x1 + 0.25, fy + hh + 0.42, z1 + 0.25, '#f4f7fa', false); // snow on the roof
   if (!big) addBox(x0 - 0.3, fy + hh + 0.3, z0 - 0.3, x1 + 0.3, fy + hh + 0.7, z0 - 0.1, rc); // a low parapet at the front
   const h = { x0, x1, z0, z1, fy, doors, big, spots: [] };
   // inside: furniture as cover, loot spots on the floor
@@ -228,12 +229,12 @@ function nearPlace(x, z, m) {
 }
 function scatter() {
   trees = []; rocks = []; bushes = [];
-  for (let i = 0; i < 4200 && trees.length < 900; i++) {
+  for (let i = 0; i < 9000 && trees.length < 1700; i++) {
     const x = (rng() - 0.5) * 1200, z = (rng() - 0.5) * 1200, h = groundH(x, z);
     if (h < 0.8 || nearPlace(x, z, 6)) continue;
     const dense = fbm(x / 90 + 3, z / 90 + 5);
-    if (rng() > dense * 1.4 - 0.2) continue;
-    const type = h < 3.2 ? 'palm' : h > 16 && rng() < 0.75 ? 'pine' : 'round';
+    if (rng() > dense * 1.6 - 0.1) continue;
+    const type = rng() < 0.07 ? 'dead' : rng() < 0.3 ? 'tall' : 'pine';
     const s = 0.8 + rng() * 0.5;
     trees.push({ x, z, y: h, type, s, r: rng() * Math.PI * 2 });
     boxes.push([x - 0.3 * s, h - 1, z - 0.3 * s, x + 0.3 * s, h + 6 * s, z + 0.3 * s]);
@@ -265,15 +266,15 @@ function mergeParts(parts) { // parts: [geometry, hex, matrix]: one geometry wit
 const M4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 function treeGeos() {
   const cyl = new THREE.CylinderGeometry(0.16, 0.26, 1, 6), cone = new THREE.ConeGeometry(1, 1, 7), ball = new THREE.IcosahedronGeometry(1, 0), box = new THREE.BoxGeometry(1, 1, 1);
-  const palmParts = [[cyl, '#8a6a45', M4(0, 3.5, 0, 0, 0, 0.08, 1, 7, 1)]];
-  for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; palmParts.push([box, k % 2 ? '#3f8f3a' : '#4fa443', M4(Math.cos(a) * 1.5 + 0.3, 6.7, Math.sin(a) * 1.5, 0, -a, -0.35, 3.2, 0.12, 0.7)]); }
-  palmParts.push([ball, '#6b4a2a', M4(0.3, 6.8, 0, 0, 0, 0, 0.45, 0.45, 0.45)]);
+  // snowy pines: dark green tiers, each with a white cap on its upper part
+  const tier = (y, r, h, g) => [[cone, g, M4(0, y, 0, 0, 0, 0, r, h, r)], [cone, '#eef3f7', M4(0, y + h * 0.28, 0, 0, 0, 0, r * 0.5, h * 0.45, r * 0.5)]];
+  const pine = [[cyl, '#4a3424', M4(0, 1.2, 0, 0, 0, 0, 1.2, 2.4, 1.2)]].concat(tier(3.0, 2.7, 3.2, '#2a5a3a'), tier(4.9, 2.1, 2.8, '#2f6640'), tier(6.6, 1.4, 2.4, '#356e46'));
+  const tall = [[cyl, '#4a3424', M4(0, 2, 0, 0, 0, 0, 1.3, 4, 1.3)]].concat(tier(4.2, 2.4, 3.6, '#24503a'), tier(6.6, 1.9, 3.2, '#2a5a3f'), tier(8.8, 1.3, 2.8, '#306445'), tier(10.6, 0.7, 2, '#356a48'));
+  const dead = [[cyl, '#5a4535', M4(0, 3.5, 0, 0, 0, 0.05, 1.1, 7, 1.1)], [box, '#5a4535', M4(0.6, 4.5, 0, 0, 0, -0.9, 0.12, 1.6, 0.12)], [box, '#5a4535', M4(-0.5, 5.6, 0.2, 0.3, 0, 0.8, 0.1, 1.3, 0.1)], [box, '#5a4535', M4(0.1, 6.2, -0.5, -0.8, 0, 0, 0.09, 1.1, 0.09)]];
   return {
-    palm: mergeParts(palmParts),
-    pine: mergeParts([[cyl, '#6b4a2a', M4(0, 1.5, 0, 0, 0, 0, 1.3, 3, 1.3)], [cone, '#2f6b3a', M4(0, 4, 0, 0, 0, 0, 2.6, 4, 2.6)], [cone, '#3a7d45', M4(0, 6.3, 0, 0, 0, 0, 1.9, 3.4, 1.9)]]),
-    round: mergeParts([[cyl, '#6b4a2a', M4(0, 1.6, 0, 0, 0, 0, 1.4, 3.2, 1.4)], [ball, '#4f9a3c', M4(0, 4.6, 0, 0, 0, 0, 2.6, 2.3, 2.6)], [ball, '#5aa845', M4(0.9, 5.4, 0.5, 0, 0, 0, 1.6, 1.4, 1.6)]]),
-    rock: mergeParts([[new THREE.DodecahedronGeometry(1, 0), '#9a958c', M4(0, 0.25, 0, 0, 0, 0, 1, 0.75, 1)]]),
-    bush: mergeParts([[ball, '#4a8f36', M4(0, 0.35, 0, 0, 0, 0, 1, 0.75, 1)]]),
+    pine: mergeParts(pine), tall: mergeParts(tall), dead: mergeParts(dead),
+    rock: mergeParts([[new THREE.DodecahedronGeometry(1, 0), '#7f858c', M4(0, 0.25, 0, 0, 0, 0, 1, 0.75, 1)], [new THREE.DodecahedronGeometry(1, 0), '#f1f5f8', M4(0, 0.62, 0, 0, 0, 0, 0.75, 0.28, 0.75)]]),
+    bush: mergeParts([[cone, '#d9e1e6', M4(0, 0.3, 0, 0, 0, 0, 0.35, 0.7, 0.35)], [cone, '#c4ccc9', M4(0.25, 0.25, 0.1, 0, 0, 0.3, 0.3, 0.55, 0.3)], [cone, '#e6ecef', M4(-0.2, 0.25, -0.15, 0, 0, -0.3, 0.3, 0.6, 0.3)]]), // frosted grass tufts
   };
 }
 function instanced(geo, list, mat, fn) {
@@ -286,11 +287,11 @@ function instanced(geo, list, mat, fn) {
 // ---- Terrain mesh and the map picture ----------------------------------------------------------
 function terrainColor(x, z, h, slope) {
   const g = fbm(x / 40, z / 40), site = sites.find(s => Math.hypot(s.x - x, s.z - z) < s.r + 8);
-  if (h < -0.3) return tmpC.set('#d9c58f').multiplyScalar(0.75 + 0.1 * g);
-  if (h < 2.4) return tmpC.set('#e8d7a0').multiplyScalar(0.92 + 0.1 * g);
-  if (slope > 0.75 || h > 44) return tmpC.set('#9c927f').multiplyScalar(0.85 + 0.2 * g);
-  if (site) return tmpC.set(g > 0.5 ? '#b49a6a' : '#8fae5a').multiplyScalar(0.92 + 0.12 * g);
-  return tmpC.set(g > 0.55 ? '#6fa54a' : '#82b553').multiplyScalar(0.88 + 0.18 * g);
+  if (h < -0.3) return tmpC.set('#6d7680').multiplyScalar(0.75 + 0.1 * g);
+  if (h < 2.0) return tmpC.set('#a9b0b5').multiplyScalar(0.92 + 0.1 * g);                      // grey shingle shore
+  if (slope > 0.75) return tmpC.set('#7c8288').multiplyScalar(0.85 + 0.2 * g);                  // bare rock on steep slopes
+  if (site) return tmpC.set(g > 0.5 ? '#c9c6bd' : '#dfe3e3').multiplyScalar(0.94 + 0.08 * g);   // trodden snow, dirt showing
+  return tmpC.set(g > 0.6 ? '#e2e8ec' : '#f1f5f8').multiplyScalar(0.9 + 0.12 * g);
 }
 function terrainMesh() {
   const G = { p: [], n: [], c: [] };
@@ -323,10 +324,10 @@ function mapPicture() {
   for (let py = 0; py < MAPPX; py++) for (let px = 0; px < MAPPX; px++) {
     const x = -HALF + (px + 0.5) / MAPPX * 2 * HALF, z = -HALF + (py + 0.5) / MAPPX * 2 * HALF, h = groundH(x, z);
     let c;
-    if (h < 0) c = tmpC.set('#2f86b8').multiplyScalar(1 + h / 30);
+    if (h < 0) c = tmpC.set('#3b5f78').multiplyScalar(1 + h / 30);
     else {
       const e = 0.02 * (groundH(x + 3, z + 3) - h);
-      c = terrainColor(x, z, h, 0).multiplyScalar(clamp(1 + e * 4, 0.7, 1.2));
+      c = terrainColor(x, z, h, 0).multiplyScalar(clamp(1 + e * 6, 0.6, 1.1));
     }
     const k = (py * MAPPX + px) * 4;
     img.data[k] = c.getStyle && Math.round(Math.pow(c.r, 1 / 2.2) * 255); img.data[k + 1] = Math.round(Math.pow(c.g, 1 / 2.2) * 255); img.data[k + 2] = Math.round(Math.pow(c.b, 1 / 2.2) * 255); img.data[k + 3] = 255;
@@ -335,7 +336,7 @@ function mapPicture() {
   const s = MAPPX / (2 * HALF);
   g.fillStyle = 'rgba(70,60,55,0.85)';
   for (const h of houses) g.fillRect((h.x0 + HALF) * s, (h.z0 + HALF) * s, Math.max(1.5, (h.x1 - h.x0) * s), Math.max(1.5, (h.z1 - h.z0) * s));
-  g.fillStyle = 'rgba(30,70,30,0.35)';
+  g.fillStyle = 'rgba(40,90,60,0.55)';
   for (const t of trees) g.fillRect((t.x + HALF) * s - 0.7, (t.z + HALF) * s - 0.7, 1.4, 1.4);
 }
 
@@ -427,7 +428,7 @@ function houseAt(x, z) {
 }
 
 // ---- Build it all once ---------------------------------------------------------------------------
-let worldGroup = null, waterMesh = null, dishMesh = null;
+let worldGroup = null, waterMesh = null, dishMesh = null, snowPts = null;
 function genWorld() {
   seed = Number(params.get('seed')) || CONFIG.seed;
   makeNoise();
@@ -443,7 +444,7 @@ function genWorld() {
   const lam = new THREE.MeshLambertMaterial({ vertexColors: true });
   worldGroup.add(new THREE.Mesh(toGeo(SG), lam));
   const TG = treeGeos();
-  for (const type of ['palm', 'pine', 'round']) worldGroup.add(instanced(TG[type], trees.filter(t => t.type === type), lam, t => M4(t.x, t.y - 0.2, t.z, 0, t.r, 0, t.s, t.s, t.s)));
+  for (const type of ['pine', 'tall', 'dead']) worldGroup.add(instanced(TG[type], trees.filter(t => t.type === type), lam, t => M4(t.x, t.y - 0.2, t.z, 0, t.r, 0, t.s, t.s, t.s)));
   worldGroup.add(instanced(TG.rock, rocks, lam, r => M4(r.x, r.y - 0.3, r.z, r.r * 0.3, r.r, 0, r.s, r.s, r.s)));
   worldGroup.add(instanced(TG.bush, bushes, lam, b => M4(b.x, b.y - 0.1, b.z, 0, 0, 0, b.s * 1.3, b.s, b.s * 1.3)));
   for (const d of decor) if (d.type === 'dish') {
@@ -451,15 +452,21 @@ function genWorld() {
     dishMesh.position.set(d.x, d.y + 3.4, d.z); dishMesh.rotation.x = Math.PI - 0.5;
     worldGroup.add(dishMesh);
   }
-  waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshLambertMaterial({ color: '#2a8fc0', transparent: true, opacity: 0.82 }));
+  waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshLambertMaterial({ color: '#3d6680', transparent: true, opacity: 0.88 }));
   waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.y = 0;
   worldGroup.add(waterMesh);
   scene3.add(worldGroup);
-  scene3.background = new THREE.Color('#9fd3f5');
-  scene3.fog = new THREE.Fog('#bfe0f2', 140, 720);
-  scene3.add(new THREE.HemisphereLight('#dbeeff', '#6b5a3a', 1.25));
-  const sun = new THREE.DirectionalLight('#fff1d6', 1.9); sun.position.set(-0.5, 1, -0.3); scene3.add(sun);
-  vmScene.add(new THREE.HemisphereLight('#dbeeff', '#6b5a3a', 1.3));
-  const vs = new THREE.DirectionalLight('#fff1d6', 1.6); vs.position.set(-0.5, 1, 0.4); vmScene.add(vs);
+  scene3.background = new THREE.Color('#a9cbe6');
+  scene3.fog = new THREE.Fog('#d4e2ec', 90, 560);
+  scene3.add(new THREE.HemisphereLight('#e6f1fb', '#8a96a0', 1.15));
+  const sun = new THREE.DirectionalLight('#fff6e8', 1.5); sun.position.set(-0.5, 1, -0.3); scene3.add(sun);
+  vmScene.add(new THREE.HemisphereLight('#e6f1fb', '#8a96a0', 1.25));
+  const vs = new THREE.DirectionalLight('#fff6e8', 1.5); vs.position.set(-0.5, 1, 0.4); vmScene.add(vs);
+  // falling snow: a box of flakes that follows the camera
+  const NF = CHEAP ? 600 : 2200, fp = new Float32Array(NF * 3);
+  for (let i = 0; i < NF; i++) { fp[i * 3] = vhash(i, 1) * 80 - 40; fp[i * 3 + 1] = vhash(i, 2) * 40 - 10; fp[i * 3 + 2] = vhash(i, 3) * 80 - 40; }
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3));
+  snowPts = new THREE.Points(fg, new THREE.PointsMaterial({ color: '#ffffff', size: 0.09, transparent: true, opacity: 0.85, depthWrite: false }));
+  snowPts.frustumCulled = false; scene3.add(snowPts);
   mapPicture();
 }

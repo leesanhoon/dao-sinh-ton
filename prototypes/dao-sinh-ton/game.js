@@ -8,15 +8,18 @@ const GUNS = {
   pistol: { name: 'Súng lục', ammo: '9mm', dmg: 24, rate: 0.2, auto: false, mag: 12, reload: 1.5, spread: 0.014, aimSpread: 0.004, pellets: 1, range: 60, recoil: 0.022, zoom: 1.25 },
   rifle: { name: 'Súng trường', ammo: '5.56', dmg: 21, rate: 0.095, auto: true, mag: 30, reload: 2.3, spread: 0.028, aimSpread: 0.006, pellets: 1, range: 140, recoil: 0.013, zoom: 1.6 },
   shotgun: { name: 'Súng săn', ammo: '12', dmg: 13, rate: 0.85, auto: false, mag: 5, reload: 2.6, spread: 0.065, aimSpread: 0.05, pellets: 9, range: 22, recoil: 0.07, zoom: 1.2 },
-  sniper: { name: 'Súng bắn tỉa', ammo: '7.62', dmg: 90, rate: 1.35, auto: false, mag: 5, reload: 3, spread: 0.06, aimSpread: 0.0005, pellets: 1, range: 400, recoil: 0.08, zoom: 4, scope: true },
+  sniper: { name: 'Súng bắn tỉa', ammo: '7.62', dmg: 90, rate: 1.35, auto: false, mag: 5, reload: 3, spread: 0.06, aimSpread: 0.0004, pellets: 1, range: 400, recoil: 0.08, zoom: 6, scope: true, bullet: true },
+  car: { name: 'Xe jeep', melee: true, dmg: 0, range: 0, rate: 1, zoom: 1 },
 };
+const SCOPE_ZOOMS = [4, 6, 8];
 const AMMO_NAME = { '9mm': 'Đạn 9mm', '5.56': 'Đạn 5.56', '12': 'Đạn ghém', '7.62': 'Đạn 7.62' };
 const AMMO_PILE = { '9mm': 24, '5.56': 45, '12': 10, '7.62': 10 };
 const BOT_PREF = { fist: 0, pistol: 1, sniper: 2, shotgun: 3, rifle: 4 };
 const NAMES = ['Tèo', 'Tí', 'Sửu', 'Dần', 'Mẹo', 'Bin', 'Bo', 'Cò', 'Lụa', 'Mít', 'Na', 'Ổi', 'Bưởi', 'Cam', 'Quýt', 'Mận', 'Sầu', 'Lựu', 'Khế', 'Me', 'Chôm', 'Nhãn', 'Vải', 'Xoài', 'Dừa', 'Đào', 'Hồng', 'Lê', 'Táo', 'Sung', 'Su', 'Cốm', 'Gạo', 'Bắp', 'Đậu', 'Mè', 'Kem', 'Kẹo', 'Bánh', 'Chè'];
-const SHIRTS = ['#d64541', '#2e86de', '#27ae60', '#f39c12', '#8e44ad', '#16a085', '#e84393', '#34495e', '#c0392b', '#7f8c8d', '#d35400', '#1abc9c'];
-const PANTS = ['#2c3e50', '#3d4f5c', '#4a3b2c', '#2d3a2a', '#555b66'];
-const SKINS = ['#e8b48a', '#d9a173', '#c68b5e', '#f0c7a0'];
+const SHIRTS = ['#d64541', '#2e86de', '#27ae60', '#f39c12', '#8e44ad', '#16a085', '#e84393', '#34495e', '#c0392b', '#e9e9e9', '#d35400', '#1abc9c', '#2b2b2b', '#6d4c9f'];
+const PANTS = ['#2f4f8a', '#3a5fa0', '#25365c', '#3d3d3d', '#4a5a33'];
+const SKINS = ['#f5cd30', '#f5cd30', '#e8b48a', '#d9a173', '#c68b5e', '#f0c7a0'];
+const HATS = ['#1b1b1b', '#1b1b1b', '#2d3a2a', '#4a5a33', '#c0392b', '#2e86de', '#e9e9e9'];
 const ZONE_R = [1, 0.62, 0.38, 0.22, 0.12, 0.05, 0];
 const ZONE_DMG = [1, 1.5, 2.5, 4, 6, 9, 12];
 
@@ -38,28 +41,46 @@ function buildModels() {
   GEO.ammo = mergeParts([B(0, 0.1, 0, 0.36, 0.2, 0.24, '#5a6b3a'), B(0, 0.205, 0, 0.3, 0.01, 0.18, '#e0c341')]);
   GEO.armor = mergeParts([B(0, 0.08, 0, 0.5, 0.16, 0.42, '#4b5a33'), B(0, 0.17, 0, 0.3, 0.03, 0.28, '#3b4728')]);
   GEO.band = mergeParts([B(0, 0.06, 0, 0.26, 0.12, 0.18, '#f4f4f4'), B(0, 0.121, 0, 0.12, 0.005, 0.04, '#d63031'), B(0, 0.121, 0, 0.04, 0.005, 0.12, '#d63031')]);
-  GEO.vest = mergeParts([B(0, 1.15, 0, 0.56, 0.48, 0.34, '#4b5a33')]);
-  GEO.leg = mergeParts([B(0, -0.42, 0, 0.19, 0.86, 0.21, '#ffffff'), B(0, -0.82, -0.04, 0.2, 0.08, 0.28, '#2b2118')]);
+  GEO.vest = mergeParts([B(0, 1.18, 0, 0.78, 0.48, 0.44, '#4b5a33'), B(0, 1.18, -0.225, 0.5, 0.3, 0.02, '#3b4728')]);
+  GEO.leg = mergeParts([B(0, -0.41, 0, 0.34, 0.82, 0.34, '#ffffff'), B(0, -0.8, -0.02, 0.35, 0.08, 0.38, '#3a3a3a')]);
+  // the jeep: front toward -Z, origin on the ground between the wheels
+  const OL = '#3f4d2c', OL2 = '#4b5a35', DK = '#1d1f22';
+  GEO.jeep = mergeParts([
+    B(0, 0.85, 0.1, 1.9, 0.55, 3.9, OL), B(0, 1.06, -1.35, 1.86, 0.14, 1.25, OL2), B(0, 0.95, -2.08, 1.7, 0.42, 0.1, DK),
+    B(-0.6, 0.98, -2.14, 0.22, 0.16, 0.05, '#ffe9a0'), B(0.6, 0.98, -2.14, 0.22, 0.16, 0.05, '#ffe9a0'), B(0, 0.6, -2.15, 2.0, 0.16, 0.18, DK),
+    B(-0.86, 1.6, -0.72, 0.07, 0.95, 0.07, DK), B(0.86, 1.6, -0.72, 0.07, 0.95, 0.07, DK), B(0, 2.06, -0.72, 1.8, 0.07, 0.07, DK), B(0, 1.55, -0.73, 1.66, 0.75, 0.03, '#9fb6c4'),
+    B(-0.42, 1.27, 0.15, 0.6, 0.35, 0.55, '#2b2620'), B(0.42, 1.27, 0.15, 0.6, 0.35, 0.55, '#2b2620'), B(-0.42, 1.62, 0.42, 0.6, 0.5, 0.12, '#2b2620'), B(0.42, 1.62, 0.42, 0.6, 0.5, 0.12, '#2b2620'),
+    B(0, 1.2, 1.1, 1.8, 0.3, 1.1, OL2), B(-0.92, 1.28, 0.9, 0.08, 0.4, 2.0, OL), B(0.92, 1.28, 0.9, 0.08, 0.4, 2.0, OL), B(0, 1.28, 1.98, 1.9, 0.4, 0.1, OL),
+    C(0, 1.25, 2.12, 0.7, 0.22, DK), B(-0.45, 1.35, -0.55, 0.4, 0.06, 0.06, '#151515'), B(0, 0.86, -1.95, 1.2, 0.02, 0.3, '#33402a'),
+    B(-0.97, 0.75, -1.35, 0.14, 0.32, 1.1, OL), B(0.97, 0.75, -1.35, 0.14, 0.32, 1.1, OL), B(-0.97, 0.75, 1.35, 0.14, 0.32, 1.1, OL), B(0.97, 0.75, 1.35, 0.14, 0.32, 1.1, OL),
+  ]);
+  GEO.wheel = mergeParts([[new THREE.CylinderGeometry(0.44, 0.44, 0.34, 10), DK, M4(0, 0, 0, 0, 0, Math.PI / 2)], [new THREE.CylinderGeometry(0.2, 0.2, 0.36, 6), '#6b6f73', M4(0, 0, 0, 0, 0, Math.PI / 2)]]);
   GEO.canopy = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2.4);
   GEO.plane = mergeParts([C(0, 0, 0, 3.2, 22, '#d9dde2'), B(0, 0.3, -0.5, 26, 0.35, 3.2, '#c9ced4'), B(0, 1.8, 9.5, 0.3, 3.4, 2.6, '#c0392b'), B(0, 0.6, 10, 8, 0.25, 1.8, '#c9ced4'), B(0, 0.2, -11.3, 1.6, 1.6, 0.8, '#2a2d31'), B(6.5, -0.6, -1.5, 1.2, 1.2, 3, '#7f8c8d'), B(-6.5, -0.6, -1.5, 1.2, 1.2, 3, '#7f8c8d'), B(0, 0.6, -7, 2.2, 0.8, 2.4, '#253a4f')]);
 }
-function bodyGeo(c) {
-  return mergeParts([
-    B(0, 1.15, 0, 0.5, 0.6, 0.28, c.shirt), B(0, 1.6, 0, 0.26, 0.28, 0.26, c.skin), B(0, 1.75, 0.01, 0.28, 0.08, 0.28, c.hat),
-    B(0, 1.62, -0.135, 0.18, 0.04, 0.01, '#1b1b1b'), B(0, 1.12, 0.22, 0.36, 0.44, 0.16, '#6b5233'),
-    B(0.22, 1.25, -0.2, 0.12, 0.12, 0.46, c.shirt), B(-0.1, 1.24, -0.3, 0.12, 0.12, 0.5, c.shirt, 0, -0.5),
-    B(0.14, 1.25, -0.45, 0.09, 0.09, 0.09, c.skin), B(-0.02, 1.27, -0.6, 0.09, 0.09, 0.09, c.skin),
-  ]);
+function bodyGeo(c) { // a blocky toy figure: square head with a drawn face, box torso, box arms holding the gun
+  const parts = [
+    B(0, 1.17, 0, 0.72, 0.62, 0.36, c.shirt), B(0, 1.69, 0, 0.42, 0.42, 0.42, c.skin),
+    B(-0.09, 1.73, -0.212, 0.06, 0.08, 0.01, '#141414'), B(0.09, 1.73, -0.212, 0.06, 0.08, 0.01, '#141414'),
+    B(0, 1.6, -0.212, 0.14, 0.03, 0.01, '#141414'), B(-0.075, 1.615, -0.212, 0.03, 0.03, 0.01, '#141414'), B(0.075, 1.615, -0.212, 0.03, 0.03, 0.01, '#141414'),
+    B(0, 1.17, 0.3, 0.52, 0.56, 0.24, c.pack), B(0, 1.45, 0.3, 0.44, 0.08, 0.22, c.pack2),
+    B(0.43, 1.36, -0.22, 0.26, 0.26, 0.62, c.shirt), B(0.43, 1.36, -0.56, 0.24, 0.24, 0.1, c.skin),
+    B(-0.22, 1.33, -0.38, 0.26, 0.26, 0.66, c.shirt, 0, -0.55), B(-0.05, 1.33, -0.68, 0.24, 0.24, 0.1, c.skin, 0, -0.55),
+  ];
+  if (c.hatKind === 0) parts.push(B(0, 1.94, 0.01, 0.48, 0.14, 0.48, c.hat), B(0, 1.88, 0.02, 0.5, 0.06, 0.5, c.hat));           // helmet
+  else if (c.hatKind === 1) parts.push(B(0, 1.93, 0.01, 0.45, 0.14, 0.45, c.hat), B(0, 2.04, 0.01, 0.12, 0.08, 0.12, '#e9e9e9')); // beanie
+  else parts.push(B(0, 1.92, 0.01, 0.44, 0.1, 0.44, c.hat), B(0, 1.88, -0.27, 0.42, 0.03, 0.16, c.hat));                       // cap
+  return mergeParts(parts);
 }
 function charMesh(c) {
   const g = new THREE.Group(); g.rotation.order = 'YXZ';
   const upper = new THREE.Group();
   upper.add(new THREE.Mesh(bodyGeo(c), lamV));
   c.vestM = new THREE.Mesh(GEO.vest, lamV); upper.add(c.vestM);
-  c.gunM = new THREE.Mesh(GEO.rifle, lamV); c.gunM.position.set(0.14, 1.3, -0.46); upper.add(c.gunM);
+  c.gunM = new THREE.Mesh(GEO.rifle, lamV); c.gunM.position.set(0.2, 1.42, -0.62); upper.add(c.gunM);
   c.flashM = new THREE.Mesh(BOX, new THREE.MeshBasicMaterial({ color: '#ffe38a' })); c.flashM.scale.set(0.12, 0.12, 0.2); upper.add(c.flashM);
   const legMat = new THREE.MeshLambertMaterial({ color: c.pants });
-  c.legs = [0.12, -0.12].map(x => { const l = new THREE.Mesh(GEO.leg, legMat); l.position.set(x, 0.86, 0); g.add(l); return l; });
+  c.legs = [0.18, -0.18].map(x => { const l = new THREE.Mesh(GEO.leg, legMat); l.position.set(x, 0.86, 0); g.add(l); return l; });
   g.add(upper); c.upper = upper;
   c.canopyM = new THREE.Mesh(GEO.canopy, new THREE.MeshLambertMaterial({ color: c.chute, side: THREE.DoubleSide }));
   c.canopyM.scale.set(3.2, 1.6, 2.6); c.canopyM.position.y = 6; g.add(c.canopyM);
@@ -74,14 +95,31 @@ function makeChar(isPlayer, name) {
     hp: tune.player_hp, armor: 0, guns: [null, null], cur: 0, ammo: { '9mm': 0, '5.56': 0, '12': 0, '7.62': 0 }, bands: 0,
     alive: true, phase: 'plane', ground: false, crouch: false, swim: false, kills: 0, fireT: 0, reloadT: 0, healT: 0,
     aim: false, recoil: 0, walk: 0, flashT: 0, deadT: 0, killer: null, stepT: 0,
-    shirt: isPlayer ? '#ff8c1a' : pick(SHIRTS), pants: pick(PANTS), skin: pick(SKINS), hat: rng() < 0.5 ? '#1b1410' : pick(['#2d3a2a', '#c0392b', '#2e86de', '#e9d39a']),
+    shirt: isPlayer ? '#ff8c1a' : pick(SHIRTS), pants: pick(PANTS), skin: isPlayer ? '#f5cd30' : pick(SKINS), hat: isPlayer ? '#1b1b1b' : pick(HATS), hatKind: isPlayer ? 0 : Math.floor(rng() * 3),
+    pack: rng() < 0.6 ? '#1e1e1e' : '#4a3a28', pack2: '#2e2e2e', car: null, runT: 0,
     chute: pick(['#e74c3c', '#f1c40f', '#3498db', '#2ecc71', '#9b59b6', '#ff7f50', '#ecf0f1']),
   };
 }
 const gunOf = c => c.guns[c.cur];
+let viewMode = params.get('view') === 'fpp' ? 'fpp' : 'tpp';     // V switches: behind the shoulder or through the eyes
+const zoomOf = G => (G.scope ? S.scopeZ : G.zoom);
+function tppCam(p, dist = tune.tpp_dist) { // behind the right shoulder, pulled in when a wall is in the way
+  const d = viewDir(p.yaw, p.pitch), rt = [Math.cos(p.yaw), 0, -Math.sin(p.yaw)];
+  const tx = p.x + rt[0] * 0.8, ty = p.y + (p.crouch ? 1.45 : 1.9), tz = p.z + rt[2] * 0.62;
+  const hit = rayWorld(tx, ty, tz, -d[0], -d[1], -d[2], dist + 0.3);
+  const L = clamp(hit - 0.3, 0.3, dist);
+  const cx = tx - d[0] * L, cz = tz - d[2] * L;
+  return [cx, Math.max(ty - d[1] * L, groundH(cx, cz) + 0.35), cz];
+}
+function camFirst() { const p = S.player; return p.alive && p.phase === 'ground' && (viewMode === 'fpp' || p.aim); }
+function swayNow() { // a scope drifts with breathing; Shift holds the breath for a few seconds
+  if (!S.scoped) return [0, 0];
+  const a = (S.holdBreath ? 0.00025 : 0.0016) * (S.player.crouch ? 0.6 : 1), t = S.t;
+  return [Math.sin(t * 0.9 + 1) * a * 1.3, Math.sin(t * 1.4) * a];
+}
 const gunType = c => (c.guns[c.cur] ? c.guns[c.cur].type : 'fist');
-const eyeY = c => c.y + (c.crouch ? 1.12 : 1.62);
-const heightOf = c => (c.crouch ? 1.25 : 1.8);
+const eyeY = c => c.y + (c.phase === 'car' ? 1.3 : c.crouch ? 1.25 : 1.68);
+const heightOf = c => (c.phase === 'car' ? 1.6 : c.crouch ? 1.55 : 1.95);
 function viewDir(yaw, pitch) { const cp = Math.cos(pitch); return [-Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp]; }
 function collideXZ(c) {
   const hgt = heightOf(c);
@@ -213,25 +251,36 @@ function perturb(d, s) {
   return r.map(v => v / l);
 }
 function hitBoxes(c) {
-  const h = heightOf(c), hy = h - 0.36;
-  return [[c.x - 0.3, c.y, c.z - 0.3, c.x + 0.3, c.y + hy, c.z + 0.3], [c.x - 0.17, c.y + hy, c.z - 0.17, c.x + 0.17, c.y + h, c.z + 0.17]];
+  const h = heightOf(c), hy = h - 0.45;
+  return [[c.x - 0.36, c.y, c.z - 0.36, c.x + 0.36, c.y + hy, c.z + 0.36], [c.x - 0.23, c.y + hy, c.z - 0.23, c.x + 0.23, c.y + h, c.z + 0.23]];
 }
-function trace(c, o, d, maxT, G, type) {
+let traceHit = false;
+function rayCar(car, o, d, maxT) { // the ray in the jeep's own frame against its body box
+  const cs = Math.cos(car.yaw), sn = Math.sin(car.yaw), rx = o[0] - car.x, rz = o[2] - car.z;
+  const lo = [rx * cs - rz * sn, o[1] - car.y, rx * sn + rz * cs], ld = [d[0] * cs - d[2] * sn, d[1], d[0] * sn + d[2] * cs];
+  return slab(lo[0], lo[1], lo[2], ld[0], ld[1], ld[2], [-1, 0.3, -2.15, 1, 1.45, 2.15], maxT);
+}
+function trace(c, o, d, maxT, G, type, base = 0) {
   const tw = G.melee ? maxT : rayWorld(o[0], o[1], o[2], d[0], d[1], d[2], maxT);
-  let best = tw, who = null, head = false;
+  let best = tw, who = null, head = false, car = null;
+  if (!G.melee) for (const k of S.cars) {
+    if (k === c.car || Math.abs(k.x - o[0]) > maxT + 3 && Math.abs(k.z - o[2]) > maxT + 3) continue;
+    const t = rayCar(k, o, d, best); if (t >= 0 && t < best) { best = t; car = k; }
+  }
   for (const t of S.chars) {
     if (t === c || !t.alive || t.phase === 'plane') continue;
     const rx = t.x - o[0], ry = t.y + 1 - o[1], rz = t.z - o[2], along = rx * d[0] + ry * d[1] + rz * d[2];
     if (along < -1 || along > best + 1) continue;
     if (Math.hypot(rx - d[0] * along, ry - d[1] * along, rz - d[2] * along) > 1.6) continue;
     const hb = hitBoxes(t);
-    for (let k = 0; k < 2; k++) { const tt = slab(o[0], o[1], o[2], d[0], d[1], d[2], hb[k], best); if (tt >= 0 && tt < best) { best = tt; who = t; head = k === 1; } }
+    for (let k = 0; k < 2; k++) { const tt = slab(o[0], o[1], o[2], d[0], d[1], d[2], hb[k], best); if (tt >= 0 && tt < best) { best = tt; who = t; head = k === 1; car = null; } }
   }
-  const hx = o[0] + d[0] * best, hy = o[1] + d[1] * best, hz = o[2] + d[2] * best;
-  if (who) {
-    const fall = best > G.range ? Math.max(0.45, 1 - (best - G.range) / G.range * 0.6) : 1;
-    hurt(who, G.dmg * fall * (head ? tune.headshot : 1) * (c.isPlayer ? 1 : tune.bot_damage), c, type, head, [hx, hy, hz]);
-  } else if (best < maxT - 0.01 && !G.melee) spark(hx, hy, hz, '#f3e1b0');
+  const hx = o[0] + d[0] * best, hy = o[1] + d[1] * best, hz = o[2] + d[2] * best, far = best + base;
+  const fall = far > G.range ? Math.max(0.45, 1 - (far - G.range) / G.range * 0.6) : 1;
+  traceHit = !!who || best < maxT - 0.01;
+  if (who) hurt(who, G.dmg * fall * (head ? tune.headshot : 1) * (c.isPlayer ? 1 : tune.bot_damage), c, type, head, [hx, hy, hz]);
+  else if (car) { spark(hx, hy, hz, '#cfd8dc'); hurtCar(car, G.dmg * fall * 0.7, c); if (c.isPlayer) { S.hitT = 0.12; S.hitHead = false; sfx.armor(); } }
+  else if (best < maxT - 0.01 && !G.melee) spark(hx, hy, hz, '#f3e1b0');
   return [hx, hy, hz];
 }
 function shoot(c, dir, spread) {
@@ -240,9 +289,12 @@ function shoot(c, dir, spread) {
   if (g) g.mag--;
   const right = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)];
   const o = [c.x, eyeY(c), c.z];
-  const muzzle = c.isPlayer ? [o[0] + right[0] * 0.16 + dir[0] * 0.7, o[1] - 0.12 + dir[1] * 0.7, o[2] + right[2] * 0.16 + dir[2] * 0.7] : [c.x + right[0] * 0.14 + dir[0] * 0.9, c.y + (c.crouch ? 0.85 : 1.3), c.z + right[2] * 0.14 + dir[2] * 0.9];
+  const fp = c.isPlayer && viewMode === 'fpp';
+  const muzzle = fp ? [o[0] + right[0] * 0.16 + dir[0] * 0.7, o[1] - 0.12 + dir[1] * 0.7, o[2] + right[2] * 0.16 + dir[2] * 0.7] : [c.x + right[0] * 0.2 + dir[0] * 1.1, c.y + (c.crouch ? 1.0 : 1.42), c.z + right[2] * 0.2 + dir[2] * 1.1];
   for (let p = 0; p < G.pellets; p++) {
-    const d = perturb(dir, spread), end = trace(c, o, d, G.melee ? G.range : 450, G, type);
+    const d = perturb(dir, spread);
+    if (G.bullet) { const v = tune.bullet_speed; S.bullets.push({ c, G, type, p: o.slice(), v: [d[0] * v, d[1] * v, d[2] * v], went: 0, t: 2.5, m: muzzle }); continue; }
+    const end = trace(c, o, d, G.melee ? G.range : 450, G, type);
     if (!G.melee && (p < 3)) tracers.push({ a: muzzle, b: end, t: 0.06 });
   }
   if (G.melee) { if (c.isPlayer) noise(0.06, 0.15, 900); }
@@ -271,11 +323,12 @@ function hurt(t, n, by, type, head, at) {
   if (t.hp <= 0) kill(t, by, type);
 }
 function kill(t, by, type) {
+  if (t.car) exitCar(t, true);
   t.alive = false; t.hp = 0; t.deadT = 0; t.killer = by; t.killGun = type;
   if (by && by !== t) by.kills++;
   dropAll(t); t.guns = [null, null]; t.ammo = { '9mm': 0, '5.56': 0, '12': 0, '7.62': 0 }; t.bands = 0; t.armor = 0;
-  const gn = GUNS[type || 'fist'].name;
-  S.feed.push({ s: by && by !== t ? `${by.name} hạ ${t.name} · ${gn}` : `${t.name} chết trong bo`, mine: (by && by.isPlayer) || t.isPlayer, t: 7 });
+  const gn = type === 'car' ? 'xe jeep' : GUNS[type || 'fist'].name;
+  S.feed.push({ s: by && by !== t ? `${by.name} hạ ${t.name} · ${gn}` : type === 'car' ? `${t.name} gặp nạn khi lái xe` : `${t.name} chết trong bo`, mine: (by && by.isPlayer) || t.isPlayer, t: 7 });
   if (S.feed.length > 5) S.feed.shift();
   events.push({ type: 'kill', by: by ? by.name : 'zone', victim: t.name, gun: type || 'zone' });
   if (by && by.isPlayer) { sfx.kill(); S.msgs.push({ s: 'Hạ gục ' + t.name, c: '#ff5a4a', t: 2 }); }
@@ -283,6 +336,148 @@ function kill(t, by, type) {
   if (t.isPlayer) { S.rank = alive + 1; sfx.lose(); events.push({ type: 'death', rank: S.rank }); }
   else if (S.player.alive && alive === 1) { S.won = true; S.rank = 1; S.endT = 2.5; sfx.win(); events.push({ type: 'win' }); }
 }
+// ---- Sniper bullets: fly at a set speed and drop ------------------------------------------------------
+function updateBullets(dt) {
+  for (const b of S.bullets) {
+    const nx = b.p[0] + b.v[0] * dt, ny = b.p[1] + b.v[1] * dt, nz = b.p[2] + b.v[2] * dt;
+    const dx = nx - b.p[0], dy = ny - b.p[1], dz = nz - b.p[2], L = Math.hypot(dx, dy, dz);
+    const end = trace(b.c, b.p, [dx / L, dy / L, dz / L], L, b.G, b.type, b.went);
+    tracers.push({ a: b.went < 1 ? b.m : b.p.slice(), b: end, t: 0.05 });
+    b.went += L; b.v[1] -= tune.bullet_gravity * dt; b.t -= dt;
+    if (traceHit || b.went > 900) b.t = 0;
+    b.p = [nx, ny, nz];
+  }
+  S.bullets = S.bullets.filter(b => b.t > 0);
+}
+
+// ---- Jeeps -------------------------------------------------------------------------------------------------
+const CAR_HALF = [1.0, 2.15];
+const burntMat = new THREE.MeshLambertMaterial({ color: '#2b2b2b' });
+function carToWorld(car, lx, lz) { const cs = Math.cos(car.yaw), sn = Math.sin(car.yaw); return [car.x + lx * cs + lz * sn, car.z - lx * sn + lz * cs]; }
+function carLocal(car, x, z) { const cs = Math.cos(car.yaw), sn = Math.sin(car.yaw), rx = x - car.x, rz = z - car.z; return [rx * cs - rz * sn, rx * sn + rz * cs]; }
+function carBlocked(car, x, z, yaw) {
+  const fwd = [-Math.sin(yaw), -Math.cos(yaw)];
+  let hit = false;
+  for (const k of [-1.25, 0, 1.25]) {
+    const cx = x + fwd[0] * -k, cz = z + fwd[1] * -k, gy = groundH(cx, cz);
+    if (gy < 0.2) return true;                                         // the sea
+    boxesNear(cx, cz, 1.2, b => {
+      if (hit || b[4] < gy + 0.55 || b[1] > gy + 1.8) return;
+      const px = clamp(cx, b[0], b[3]), pz = clamp(cz, b[2], b[5]);
+      if (Math.hypot(cx - px, cz - pz) < 1.05) hit = true;
+    });
+    if (hit) return true;
+  }
+  for (const o of S.cars) if (o !== car && Math.hypot(o.x - x, o.z - z) < 3.6) return true;
+  return false;
+}
+function makeCar(x, z, yaw) {
+  const car = { id: ++uid, x, z, y: groundH(x, z), yaw, sp: 0, steer: 0, hp: tune.car_hp, driver: null, dead: false, pitch: 0, roll: 0, spin: 0, burnT: 0 };
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  car.body = new THREE.Mesh(GEO.jeep, lamV); g.add(car.body);
+  car.wheels = [[-0.98, -1.35], [0.98, -1.35], [-0.98, 1.35], [0.98, 1.35]].map(([wx, wz]) => { const w = new THREE.Mesh(GEO.wheel, lamV); w.rotation.order = 'YXZ'; w.position.set(wx, 0.44, wz); g.add(w); return w; });
+  scene3.add(g); car.mesh = g;
+  S.cars.push(car);
+  return car;
+}
+function spawnCars() {
+  const want = tune.cars;
+  for (let i = 0; i < 4000 && S.cars.length < want; i++) {
+    const s = sites[S.cars.length % sites.length], a = rng() * Math.PI * 2, r = s.r + 6 + rng() * 40;
+    const x = S.cars.length < sites.length * 2 ? s.x + Math.cos(a) * r : (rng() - 0.5) * 900, z = S.cars.length < sites.length * 2 ? s.z + Math.sin(a) * r : (rng() - 0.5) * 900;
+    const h = groundH(x, z);
+    if (h < 2 || Math.abs(groundH(x + 3, z) - h) > 1.2 || Math.abs(groundH(x, z + 3) - h) > 1.2 || houseAt(x, z)) continue;
+    const yaw = rng() * Math.PI * 2;
+    if (!carBlocked(null, x, z, yaw)) makeCar(x, z, yaw);
+  }
+}
+function hurtCar(car, n, by) {
+  if (car.dead) return;
+  car.hp -= n;
+  if (car.hp > 0) return;
+  car.dead = true; car.hp = 0; car.sp = 0; car.burnT = 8; car.body.material = burntMat;
+  for (const w of car.wheels) w.material = burntMat;
+  for (let i = 0; i < 14; i++) spark(car.x + (rng() - 0.5) * 3, car.y + 0.5 + rng() * 2, car.z + (rng() - 0.5) * 3, i % 2 ? '#ff8a2a' : '#ffd23a');
+  const P = S.player; sfx.boom(Math.hypot(car.x - P.x, car.z - P.z));
+  const drv = car.driver;
+  if (drv) { exitCar(drv, true); hurt(drv, 160, by, by && by !== drv ? gunType(by) : 'car', false, null); }
+  for (const t of S.chars) if (t.alive && t !== drv && t.phase === 'ground') { const d = Math.hypot(t.x - car.x, t.z - car.z); if (d < 5) hurt(t, 70 * (1 - d / 5), by, 'car', false, null); }
+}
+function enterCar(c, car) {
+  c.phase = 'car'; c.car = car; car.driver = c; c.crouch = false; c.aim = false; c.reloadT = 0; c.healT = 0; c.yaw = car.yaw; c.pitch = -0.15;
+  S.aimToggle = false;
+  if (c.isPlayer) { sfx.door(); events.push({ type: 'car', on: true }); }
+}
+function exitCar(c, thrown) {
+  const car = c.car; if (!car) return;
+  car.driver = null; c.car = null; c.phase = 'ground';
+  for (const side of [-1, 1, 0]) {
+    const [x, z] = side ? carToWorld(car, side * 1.9, -0.2) : carToWorld(car, 0, 3.4);
+    c.x = x; c.z = z;
+    let free = true; boxesNear(x, z, 0.6, b => { if (x > b[0] - R && x < b[3] + R && z > b[2] - R && z < b[5] + R && b[4] > groundH(x, z) + 0.5) free = false; });
+    if (free) break;
+  }
+  c.y = groundH(c.x, c.z) + 0.3; c.vx = c.vz = 0; c.vy = 0; c.ground = false;
+  const f = [-Math.sin(car.yaw), -Math.cos(car.yaw)]; if (!thrown) { c.vx = f[0] * car.sp * 0.2; c.vz = f[1] * car.sp * 0.2; }
+  if (c.isPlayer) { sfx.door(); events.push({ type: 'car', on: false }); }
+}
+function nearestCar(c, r = 3.4) {
+  let best = null, bd = r;
+  for (const car of S.cars) { if (car.dead || car.driver) continue; const [lx, lz] = carLocal(car, c.x, c.z), d = Math.hypot(Math.max(0, Math.abs(lx) - 1), Math.max(0, Math.abs(lz) - 2.1)); if (d < bd && Math.abs(c.y - car.y) < 2) { bd = d; best = car; } }
+  return best;
+}
+function updateCars(dt) {
+  for (const car of S.cars) {
+    if (car.dead) { car.burnT -= dt; if (car.burnT > 0 && rng() < 0.3) spark(car.x + (rng() - 0.5) * 1.5, car.y + 1.3 + rng(), car.z + (rng() - 0.5) * 2, rng() < 0.5 ? '#ff7a1a' : '#555555'); pushOut(car, null); continue; }
+    let thr = 0, steer = 0, brake = false;
+    const d = car.driver;
+    if (d && d.isPlayer && d.alive) {
+      let f = (held('fwd') ? 1 : 0) - (held('back') ? 1 : 0), s = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
+      if (stick.m > 0.15) { f = -stick.y; s = stick.x; }
+      thr = f; steer = s; brake = held('jump');
+    }
+    car.steer += (steer - car.steer) * Math.min(1, dt * 6);
+    const top = tune.car_speed;
+    if (thr > 0) car.sp += (car.sp < 0 ? tune.car_accel * 2 : tune.car_accel * (1 - Math.max(0, car.sp) / top)) * thr * dt;
+    else if (thr < 0) car.sp += (car.sp > 0.5 ? -tune.car_accel * 2 : -tune.car_accel * 0.7 * (car.sp > -9 ? 1 : 0)) * -thr * dt;
+    else car.sp *= Math.exp(-0.7 * dt);
+    if (brake) car.sp *= Math.exp(-3.5 * dt);
+    const fwd = [-Math.sin(car.yaw), -Math.cos(car.yaw)];
+    const hf = groundH(car.x + fwd[0] * 1.3, car.z + fwd[1] * 1.3), hb = groundH(car.x - fwd[0] * 1.3, car.z - fwd[1] * 1.3);
+    car.sp -= clamp((hf - hb) / 2.6, -0.6, 0.6) * 9.8 * 0.55 * dt;            // hills slow it going up
+    if (Math.abs(car.sp) < 0.05 && !thr) car.sp = 0;
+    const ny = car.yaw - car.steer * tune.car_turn * clamp(car.sp / 7, -1, 1) * (brake ? 1.4 : 1) * dt;
+    const nx = car.x + -Math.sin(ny) * car.sp * dt, nz = car.z + -Math.cos(ny) * car.sp * dt;
+    if (carBlocked(car, nx, nz, ny)) {
+      const hit = Math.abs(car.sp);
+      if (hit > 7) { hurtCar(car, hit * 2.2, null); if (d && d.isPlayer) { S.kick = 1; S.hurtFlash = Math.min(0.25, hit / 80); } if (d && hit > 14) hurt(d, (hit - 14) * 0.9, null, 'car', false, null); sfx.crash(hit); }
+      car.sp *= -0.25;
+    } else { car.x = nx; car.z = nz; car.yaw = ny; }
+    car.y = (hf + hb) / 2 * 0.5 + groundH(car.x, car.z) * 0.5;
+    car.pitch = Math.atan2(hf - hb, 2.6);
+    const rt = [Math.cos(car.yaw), -Math.sin(car.yaw)];
+    car.roll = Math.atan2(groundH(car.x + rt[0], car.z + rt[1]) - groundH(car.x - rt[0], car.z - rt[1]), 2) + car.steer * clamp(car.sp / top, -1, 1) * 0.06;
+    car.spin += car.sp * dt / 0.44;
+    if (d) { d.x = car.x; d.z = car.z; d.y = car.y + 0.55; d.vx = fwd[0] * car.sp; d.vz = fwd[1] * car.sp; }
+    pushOut(car, d);
+  }
+  for (const t of S.chars) if (t.runT > 0) t.runT -= dt;
+}
+function pushOut(car, d) { // people on foot: run over at speed, pushed aside when slow
+  {
+    for (const t of S.chars) {
+      if (!t.alive || t.phase !== 'ground' || Math.abs(t.y - car.y) > 1.8) continue;
+      const [lx, lz] = carLocal(car, t.x, t.z), ox = CAR_HALF[0] + R - Math.abs(lx), oz = CAR_HALF[1] + R - Math.abs(lz);
+      if (ox <= 0 || oz <= 0) continue;
+      if (Math.abs(car.sp) > 4 && t.runT <= 0) { t.runT = 0.6; hurt(t, Math.abs(car.sp) * tune.car_hit, d, 'car', false, [t.x, t.y + 1, t.z]); car.sp *= 0.85; }
+      let px = lx, pz = lz;
+      if (ox < oz) px = Math.sign(lx || 1) * (CAR_HALF[0] + R + 0.02); else pz = Math.sign(lz || 1) * (CAR_HALF[1] + R + 0.02);
+      const cs = Math.cos(car.yaw), sn = Math.sin(car.yaw);
+      t.x = car.x + px * cs + pz * sn; t.z = car.z - px * sn + pz * cs;
+    }
+  }
+}
+
 function spark(x, y, z, c) { sparks.push({ x, y, z, c, t: 0.25 }); if (sparks.length > 60) sparks.shift(); }
 
 // ---- The zone --------------------------------------------------------------------------------------
@@ -321,7 +516,7 @@ function updateZone(dt) {
   for (const c of S.chars) {
     if (!c.alive || c.phase === 'plane') continue;
     c.outside = Math.hypot(c.x - z.cx, c.z - z.cz) > z.r;
-    if (c.outside && c.phase === 'ground') {
+    if (c.outside && (c.phase === 'ground' || c.phase === 'car')) {
       c.hp -= dmg * dt; if (c.isPlayer) S.zoneHurt = 0.3;
       if (c.hp <= 0) kill(c, null, null);
     }
@@ -553,12 +748,24 @@ function nearestLoot() {
   }
   return best;
 }
+function aimDir(p, yaw, pitch) { // where the crosshair points: from the camera in third person, then from the eye to that spot
+  const d = viewDir(yaw, pitch);
+  if (camFirst()) return d;
+  const c = tppCam(p), far = 300;
+  let t = rayWorld(c[0], c[1], c[2], d[0], d[1], d[2], far);
+  for (const o of S.chars) { if (o === p || !o.alive || o.phase === 'plane') continue; for (const hb of hitBoxes(o)) { const tt = slab(c[0], c[1], c[2], d[0], d[1], d[2], hb, t); if (tt >= 0 && tt < t) t = tt; } }
+  const tx = c[0] + d[0] * t, ty = c[1] + d[1] * t, tz = c[2] + d[2] * t, ex = p.x, ey = eyeY(p), ez = p.z, L = Math.hypot(tx - ex, ty - ey, tz - ez);
+  return L < 1.5 ? d : [(tx - ex) / L, (ty - ey) / L, (tz - ez) / L];
+}
 function playerControl(dt) {
   const p = S.player;
   // looking
-  const G = GUNS[gunType(p)], aimZoom = p.aim ? G.zoom : 1;
+  S.scoped = false;
+  if (tapped('view')) { viewMode = viewMode === 'tpp' ? 'fpp' : 'tpp'; S.msgs.push({ s: viewMode === 'tpp' ? 'Góc nhìn: sau lưng' : 'Góc nhìn: thứ nhất', c: '#ffffff', t: 1.2 }); }
+  const G = GUNS[gunType(p)], aimZoom = p.aim ? zoomOf(G) : 1;
   const sens = tune.mouse_sens / aimZoom;
   p.yaw -= look.dx * sens; p.pitch -= look.dy * sens;
+  p.lookT = Math.abs(look.dx) + Math.abs(look.dy) > 0.5 ? 0 : (p.lookT || 0) + dt;
   const kl = 2.2 * dt / aimZoom;
   if (held('lookL')) p.yaw += kl; if (held('lookR')) p.yaw -= kl; if (held('lookU')) p.pitch += kl; if (held('lookD')) p.pitch -= kl;
   look.dx = look.dy = 0;
@@ -575,6 +782,12 @@ function playerControl(dt) {
     if (tapped('jump') || S.plane.d > S.plane.len - 40) jumpOut(p);
     return;
   }
+  if (p.phase === 'car') {
+    if (Math.abs(p.car.sp) > 2 && p.lookT > 1) p.yaw += angDiff(p.yaw, p.car.yaw) * Math.min(1, dt * 2.5);
+    S.fov = lerp(S.fov || tune.fov, tune.fov + clamp(Math.abs(p.car.sp) / tune.car_speed, 0, 1) * 10, Math.min(1, dt * 6));
+    if (tapped('use') || p.car.dead) exitCar(p);
+    return;
+  }
   if (p.phase === 'fall' || p.phase === 'chute') {
     p.dive = p.phase === 'fall' && f > 0 && p.pitch < -0.5 ? 1 + Math.min(0.6, -p.pitch - 0.5) : 1;
     const top = p.phase === 'chute' ? tune.chute_glide : tune.fall_glide * (p.dive > 1 ? 0.6 : 1);
@@ -587,19 +800,29 @@ function playerControl(dt) {
   if (tapped('aimT')) S.aimToggle = !S.aimToggle;
   p.aim = (held('aim') || S.aimToggle) && p.reloadT <= 0 && p.healT <= 0 && !G.melee;
   const sprint = (held('sprint') || stick.m > 0.95) && f > 0 && !p.aim && !p.crouch && p.healT <= 0;
+  S.scoped = G.scope && p.aim && S.fov < tune.fov / zoomOf(G) + 3;
+  if (S.scoped && held('sprint') && S.breath > 0) { S.holdBreath = true; S.breath = Math.max(0, S.breath - dt / 4); }
+  else { S.holdBreath = false; S.breath = Math.min(1, S.breath + dt / (held('sprint') ? 1e9 : 5)); }
   if (sprint) p.crouch = false;
   let sp = sprint ? tune.sprint_speed : p.crouch ? tune.crouch_speed : tune.walk_speed;
   if (p.aim) sp *= 0.6; if (p.swim) sp *= 0.55; if (p.healT > 0) sp *= 0.4;
   moveChar(p, dt, wx * sp, wz * sp);
   const hs = Math.hypot(p.vx, p.vz);
   if (hs > 0.5 && p.ground) { p.walk += dt * hs * 1.7; if ((p.stepT -= dt * hs) <= 0) { p.stepT = 2.2; sfx.step(); } }
-  // items
-  if (tapped('use')) { const it = nearestLoot(); if (it) { if (!takeLoot(p, it)) S.msgs.push({ s: 'Áo giáp đang mặc tốt hơn', c: '#ffffff', t: 1.5 }); } }
+  // items, or the jeep when nothing lies at your feet
+  if (tapped('use')) {
+    const it = nearestLoot(), car = nearestCar(p);
+    if (it) { if (!takeLoot(p, it)) S.msgs.push({ s: 'Áo giáp đang mặc tốt hơn', c: '#ffffff', t: 1.5 }); }
+    else if (car) { enterCar(p, car); return; }
+  }
   for (const it of S.loot) if ((it.kind === 'ammo' || it.kind === 'band') && Math.hypot(it.x - p.x, it.z - p.z) < 0.9 && Math.abs(it.y - p.y) < 1) { takeLoot(p, it); break; }
   // weapons
   if (p.fireT > 0) p.fireT -= dt;
   if (p.flashT > 0) p.flashT -= dt;
-  const sw = tapped('slot1') ? 0 : tapped('slot2') ? 1 : tapped('swap') ? 1 - p.cur : -1;
+  const scopedNow = G.scope && p.aim;
+  if (scopedNow && (tapped('zoomIn') || tapped('zoomOut'))) { const i = SCOPE_ZOOMS.indexOf(S.scopeZ), j = clamp(i + (tapped('zoomIn') ? 1 : -1), 0, SCOPE_ZOOMS.length - 1); S.scopeZ = SCOPE_ZOOMS[j]; }
+  if (tapped('zoomCycle')) S.scopeZ = SCOPE_ZOOMS[(SCOPE_ZOOMS.indexOf(S.scopeZ) + 1) % SCOPE_ZOOMS.length];
+  const sw = tapped('slot1') ? 0 : tapped('slot2') ? 1 : tapped('swap') && !scopedNow ? 1 - p.cur : -1;
   if (sw >= 0 && sw !== p.cur) { p.cur = sw; p.reloadT = 0; p.fireT = Math.max(p.fireT, 0.35); p.healT = 0; S.aimToggle = false; }
   const g = gunOf(p);
   if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) finishReload(p); }
@@ -614,14 +837,15 @@ function playerControl(dt) {
       const moving = Math.min(1, hs / tune.walk_speed);
       let spread = (p.aim ? G.aimSpread : G.spread) * (1 + moving * 1.2) * (p.crouch ? 0.7 : 1) * (p.ground ? 1 : 2.5);
       if (G.scope && !p.aim) spread = G.spread * 1.4;
-      shoot(p, viewDir(p.yaw, p.pitch), spread);
+      const [sx, sy] = swayNow();
+      shoot(p, aimDir(p, p.yaw + sx, p.pitch + sy), spread);
       const kickUp = G.recoil * (p.crouch ? 0.7 : 1); p.pitch += kickUp; p.kickAcc = (p.kickAcc || 0) + kickUp; p.yaw += (rng() - 0.5) * G.recoil * 0.6;
       S.kick = 1;
     }
   }
   p.recoil *= Math.exp(-8 * dt);
   let fov = tune.fov; // zoom eases in the step, so it never depends on the frame rate
-  if (p.aim) fov = tune.fov / G.zoom;
+  if (p.aim) fov = tune.fov / zoomOf(G);
   else if (Math.hypot(p.vx, p.vz) > tune.walk_speed + 0.5) fov += 4;
   S.fov = lerp(S.fov || tune.fov, fov, Math.min(1, dt * 18));
   if (p.kickAcc > 0 && p.fireT < G.rate * 0.6) { const back = p.kickAcc * Math.min(1, 7 * dt); p.pitch -= back; p.kickAcc -= back; } // the sight settles back
@@ -633,6 +857,7 @@ function clearMatch() {
   if (!S) return;
   for (const it of S.loot) scene3.remove(it.mesh);
   for (const c of S.chars) if (c.mesh) scene3.remove(c.mesh);
+  for (const car of S.cars) scene3.remove(car.mesh);
 }
 function reset() {
   if (!worldMade) { genWorld(); buildModels(); setupFx(); worldMade = true; }
@@ -641,16 +866,20 @@ function reset() {
   S = {
     match: S ? S.match + 1 : 0, t: 0, chars: [], loot: [], feed: [], msgs: [], nums: [], dmgDirs: [], heard: [],
     hitT: 0, hitHead: false, hurtFlash: 0, zoneHurt: 0, kick: 0, bigMap: false, aimToggle: false, rank: 0, won: false, endT: 0,
+    cars: [], bullets: [], scopeZ: 6, breath: 1, holdBreath: false, scoped: false,
   };
   spawnLoot();
+  spawnCars();
   initPlane(); initZone();
-  const p = makeChar(true, 'Bạn'); S.player = p; S.chars.push(p);
+  const p = makeChar(true, 'Bạn'); S.player = p; S.chars.push(p); p.mesh = charMesh(p);
   const names = NAMES.slice(); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
   for (let i = 0; i < tune.bots; i++) { const c = makeChar(false, names[i % names.length]); initBot(c); c.mesh = charMesh(c); S.chars.push(c); }
   p.yaw = Math.atan2(-S.plane.dx, -S.plane.dz);
   if (params.get('start') === 'ground') { // a dev shortcut: start on the ground in the first village
     const s = sites.find(q => q.type === 'village') || sites[0];
     p.phase = 'ground'; p.x = s.x; p.z = s.z + 30; p.y = groundH(p.x, p.z) + 1; p.yaw = 0; p.ground = false;
+    if (params.get('car') === '1' && S.cars.length) { const car = S.cars.reduce((a, b) => (Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b)); enterCar(p, car); }
+    if (params.get('gun')) { const t = params.get('gun'); p.guns[0] = { type: t, mag: GUNS[t].mag }; p.ammo[GUNS[t].ammo] = 40; }
   }
   planeMesh.visible = true;
 }
@@ -693,6 +922,8 @@ function updateWorld(dt) {
   if (!P.gone) { P.d += tune.plane_speed * dt; if (P.d > P.len + 200) P.gone = true; }
   if (S.player.alive) playerControl(dt); else S.player.deadT += dt;
   for (const c of S.chars) if (!c.isPlayer && c.alive) botUpdate(c, dt);
+  updateCars(dt);
+  updateBullets(dt);
   // characters do not walk through one another
   for (let i = 0; i < S.chars.length; i++) for (let j = i + 1; j < S.chars.length; j++) {
     const a = S.chars[i], b = S.chars[j];
@@ -730,18 +961,43 @@ function syncScene() {
   // the camera
   const G = GUNS[gunType(p)];
   camera.fov = S.fov || tune.fov; camera.updateProjectionMatrix();
+  const [swx, swy] = swayNow();
   if (p.phase === 'plane') {
     const [x, y, z] = planePos(), d = viewDir(p.yaw, p.pitch);
     camera.position.set(x - d[0] * 32, y + 6 - d[1] * 32, z - d[2] * 32);
     camera.rotation.set(p.pitch, p.yaw, 0);
   } else if (!p.alive) {
-    const k = Math.min(1, p.deadT / 1.2);
-    camera.position.set(p.x, lerp(eyeY(p), p.y + 0.35, k), p.z);
-    camera.rotation.set(lerp(p.pitch, -0.2, k), p.yaw, k * 0.6);
-  } else {
+    const k = Math.min(1, p.deadT / 1.5), d = viewDir(p.yaw + k * 0.8, -0.35 - k * 0.25), L = 3 + k * 4;
+    camera.position.set(p.x - d[0] * L, p.y + 1.2 - d[1] * L, p.z - d[2] * L);
+    camera.rotation.set(-0.35 - k * 0.25, p.yaw + k * 0.8, 0);
+  } else if (p.phase === 'car') {
+    const d = viewDir(p.yaw, p.pitch), L = 7.5, tx = p.x, ty = p.y + 1.6, tz = p.z;
+    const hit = rayWorld(tx, ty, tz, -d[0], -d[1], -d[2], L + 0.3), l = clamp(hit - 0.3, 1.5, L);
+    const cx = tx - d[0] * l, cz = tz - d[2] * l;
+    camera.position.set(cx, Math.max(ty - d[1] * l, groundH(cx, cz) + 0.5), cz);
+    camera.rotation.set(p.pitch, p.yaw, 0);
+  } else if (camFirst() || (viewMode === 'fpp' && p.phase !== 'ground')) {
     const bob = p.phase === 'ground' && !p.aim ? Math.sin(p.walk * 2) * 0.035 * Math.min(1, Math.hypot(p.vx, p.vz) / 4) : 0;
     camera.position.set(p.x, eyeY(p) + bob, p.z);
+    camera.rotation.set(p.pitch + swy, p.yaw + swx, 0);
+  } else {
+    const c = tppCam(p, p.phase === 'ground' ? tune.tpp_dist : 6);
+    camera.position.set(c[0], c[1], c[2]);
     camera.rotation.set(p.pitch, p.yaw, 0);
+  }
+  if (snowPts) { // flakes live in a box around the camera: wrap each one back inside, drift down
+    const a = snowPts.geometry.attributes.position, ar = a.array, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, w = (v, c, h) => c + ((((v - c + h) % (2 * h)) + 2 * h) % (2 * h)) - h;
+    for (let i = 0; i < ar.length; i += 3) {
+      ar[i + 1] -= 1.6 / 60; ar[i] += Math.sin(i * 0.37 + titleT + (S ? S.t : 0)) * 0.006;
+      ar[i] = w(ar[i], cx, 40); ar[i + 1] = w(ar[i + 1], cy + 5, 17); ar[i + 2] = w(ar[i + 2], cz, 40);
+    }
+    a.needsUpdate = true; }
+  // jeeps
+  for (const car of S.cars) {
+    const g = car.mesh; g.visible = Math.hypot(car.x - camera.position.x, car.z - camera.position.z) < 600;
+    if (!g.visible) continue;
+    g.position.set(car.x, car.y, car.z); g.rotation.set(car.pitch, car.yaw, car.roll);
+    car.wheels.forEach((w, i) => { w.rotation.set(-car.spin, i < 2 ? -car.steer * 0.45 : 0, 0); });
   }
   // the plane
   planeMesh.visible = !S.plane.gone;
@@ -756,7 +1012,15 @@ function syncScene() {
     if (!g.visible) continue;
     g.position.set(c.x, c.y, c.z);
     if (!c.alive) { g.rotation.set(-Math.PI / 2 * Math.min(1, c.deadT * 3 + 0.0001), c.yaw, 0); g.position.y = c.y + 0.15; c.deadT += 1 / 60; c.canopyM.visible = false; c.flashM.visible = false; continue; }
+    if (c.isPlayer) g.visible = c.phase !== 'plane' && !camFirst() && !(viewMode === 'fpp' && c.alive && c.phase !== 'car');
+    if (!g.visible) continue;
     g.rotation.set(0, c.yaw, 0);
+    if (c.phase === 'car') {
+      g.position.set(...(() => { const [x, z] = carToWorld(c.car, -0.42, 0.15); return [x, c.car.y + 0.62, z]; })()); g.rotation.set(c.car.pitch, c.car.yaw, c.car.roll);
+      for (const l of c.legs) { l.rotation.x = Math.PI / 2 * 0.95; l.scale.y = 1; l.position.y = 0.86 - 0.55; }
+      c.upper.position.y = -0.55; c.upper.rotation.x = 0; c.canopyM.visible = false; c.vestM.visible = c.armor > 0; c.gunM.visible = false; c.flashM.visible = false;
+      continue;
+    }
     const sw = c.phase === 'ground' ? Math.sin(c.walk * 2) * 0.6 * Math.min(1, Math.hypot(c.vx, c.vz) / 3) : 0.3;
     c.legs[0].rotation.x = sw; c.legs[1].rotation.x = -sw;
     c.upper.position.y = c.crouch ? -0.42 : 0;
@@ -769,7 +1033,7 @@ function syncScene() {
     if (t !== 'fist' && c.gunM.geometry !== GEO[t]) c.gunM.geometry = GEO[t];
     c.flashM.visible = c.flashT > 0; c.flashM.position.set(0.14, 1.33, t === 'sniper' ? -1.4 : -1.15);
   }
-  myCanopy.visible = p.phase === 'chute' && p.alive;
+  myCanopy.visible = p.phase === 'chute' && p.alive && viewMode === 'fpp';
   if (myCanopy.visible) myCanopy.position.set(p.x, p.y + 6.5, p.z);
   // loot: shown near
   for (const it of S.loot) it.mesh.visible = Math.abs(it.x - camera.position.x) < 140 && Math.abs(it.z - camera.position.z) < 140;
@@ -790,7 +1054,7 @@ function syncScene() {
   if (dishMesh) dishMesh.rotation.z = S.t * 0.4;
   // the view model
   const t = gunType(p);
-  for (const k in vm.guns) vm.guns[k].visible = k === t && p.alive && p.phase === 'ground' && !(G.scope && p.aim && S.fov < tune.fov / G.zoom + 3);
+  for (const k in vm.guns) vm.guns[k].visible = k === t && p.alive && p.phase === 'ground' && camFirst() && !(G.scope && p.aim && S.fov < tune.fov / zoomOf(G) + 3);
   const gm = vm.guns[t], hs = Math.hypot(p.vx, p.vz), bob = p.aim ? 0 : Math.min(1, hs / 4);
   let x = 0.2, y = -0.2, zz = -0.42;
   if (p.aim) { x = 0; y = t === 'pistol' ? -0.085 : -0.095; zz = -0.32; }
@@ -800,7 +1064,7 @@ function syncScene() {
   const sprint = p.phase === 'ground' && hs > tune.walk_speed + 0.5;
   gm.position.set(x + Math.sin(p.walk) * 0.012 * bob, y + Math.abs(Math.cos(p.walk)) * 0.012 * bob - rl * 0.12 - hl * 0.3, zz + S.kick * 0.05);
   gm.rotation.set(S.kick * 0.08 + rl * 0.5 - (sprint ? 0.25 : 0), sprint ? 0.5 : 0, rl * 0.4);
-  vm.flash.visible = p.flashT > 0 && t !== 'fist';
+  vm.flash.visible = p.flashT > 0 && t !== 'fist' && camFirst();
   const len = t === 'sniper' ? 1.0 : t === 'shotgun' ? 0.8 : t === 'rifle' ? 0.75 : 0.2;
   vm.flash.position.set(gm.position.x, gm.position.y + 0.045, gm.position.z - len);
   vm.flash.rotation.z = S.t * 40;
@@ -839,14 +1103,8 @@ function drawHUD() {
   if (S.hurtFlash > 0) { const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.3, VW / 2, VH / 2, VH * 0.8); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(200,0,0,${S.hurtFlash})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   if (p.hp < 30 && p.alive) { const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VH * 0.8); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(170,0,0,${0.25 + 0.1 * Math.sin(S.t * 6)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   // scope
-  const scoped = G.scope && p.aim && p.phase === 'ground' && S.fov < tune.fov / G.zoom + 3;
-  if (scoped) {
-    const r = Math.min(VW, VH) * 0.42;
-    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.arc(VW / 2, VH / 2, r, 0, Math.PI * 2, true); ctx.fill();
-    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(VW / 2 - r, VH / 2); ctx.lineTo(VW / 2 + r, VH / 2); ctx.moveTo(VW / 2, VH / 2 - r); ctx.lineTo(VW / 2, VH / 2 + r); ctx.stroke();
-    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(VW / 2 - r, VH / 2); ctx.lineTo(VW / 2 - r * 0.15, VH / 2); ctx.moveTo(VW / 2 + r * 0.15, VH / 2); ctx.lineTo(VW / 2 + r, VH / 2); ctx.moveTo(VW / 2, VH / 2 + r * 0.15); ctx.lineTo(VW / 2, VH / 2 + r); ctx.stroke();
-    circle(ctx, VW / 2, VH / 2, 2, '#d32f2f');
-  }
+  const scoped = S.scoped && p.alive && p.phase === 'ground';
+  if (scoped) drawScope(p);
   // damage numbers
   for (const n of S.nums) { const s = worldToScreen(n.x, n.y, n.z); if (s) text(String(n.n), s[0] + 14 * U, s[1] - 10 * U, (n.head ? 20 : 16) * U, n.head ? '#ffd23a' : '#ffffff'); }
   if (p.alive && p.phase === 'ground' && !scoped) {
@@ -889,14 +1147,15 @@ function drawHUD() {
   // zone info, top left
   const z = S.zone;
   let zs = z.state === 'shrink' ? 'Bo đang thu hẹp' : z.k >= ZONE_R.length - 1 ? 'Bo cuối' : 'Bo thu hẹp sau ' + fmtT(z.t);
-  panel(pad, pad, 210 * U, 28 * U);
-  text(zs, pad + 10 * U, pad + 14 * U, 14 * U, z.state === 'shrink' ? '#7ab8ff' : '#ffffff', 'left');
+  const zx = touchOn ? pad + 58 : pad;
+  panel(zx, pad, 210 * U, 28 * U);
+  text(zs, zx + 10 * U, pad + 14 * U, 14 * U, z.state === 'shrink' ? '#7ab8ff' : '#ffffff', 'left');
   let fy = pad + 36 * U;
   if (p.alive && p.phase === 'ground') {
     const dz = Math.hypot(p.x - z.nx, p.z - z.nz) - z.nr;
-    if (dz > 0) { panel(pad, fy, 210 * U, 26 * U); text('Cách vòng bo mới ' + Math.round(dz) + 'm', pad + 10 * U, fy + 13 * U, 13 * U, p.outside ? '#ff8a7a' : '#cfe3ff', 'left', 'normal'); fy += 32 * U; }
+    if (dz > 0) { panel(zx, fy, 210 * U, 26 * U); text('Cách vòng bo mới ' + Math.round(dz) + 'm', zx + 10 * U, fy + 13 * U, 13 * U, p.outside ? '#ff8a7a' : '#cfe3ff', 'left', 'normal'); fy += 32 * U; }
   }
-  for (const f of S.feed) { text(f.s, pad + 4 * U, fy + 10 * U, 13 * U, f.mine ? '#ffd23a' : '#ffffff', 'left', 'normal'); fy += 20 * U; }
+  for (const f of S.feed) { text(f.s, zx + 4 * U, fy + 10 * U, 13 * U, f.mine ? '#ffd23a' : '#ffffff', 'left', 'normal'); fy += 20 * U; }
   // messages
   S.msgs.forEach((m, i) => text(m.s, VW / 2, VH * 0.22 + i * 26 * U, 18 * U, m.c));
   if (!p.alive) return;
@@ -924,7 +1183,7 @@ function drawHUD() {
   text(`Băng ${p.bands}`, bx + bw + 12 * U, by + 8 * U, 13 * U, p.bands ? '#ffffff' : 'rgba(255,255,255,0.5)', 'left');
   if (p.armor > 0) text(`Giáp ${Math.round(p.armor)}`, bx + bw + 12 * U, by + 24 * U, 12 * U, '#8fc2ff', 'left', 'normal');
   // gun and ammo
-  const g = gunOf(p), rx = VW - pad - (touchOn ? 0 : 0), ry = touchOn ? VH * 0.42 : VH - pad - 12 * U;
+  const g = gunOf(p), rx = touchOn ? VW - pad - mm - 12 * U : VW - pad, ry = touchOn ? pad + 95 * U : VH - pad - 12 * U;
   if (g) {
     const reserve = p.ammo[G.ammo];
     text(String(g.mag), rx - 70 * U, ry - 18 * U, 34 * U, g.mag ? '#ffffff' : '#ff6a5a', 'right');
@@ -937,14 +1196,61 @@ function drawHUD() {
   });
   if (p.reloadT > 0) text('Đang nạp đạn...', VW / 2, VH / 2 + 46 * U, 15 * U, '#ffffff');
   if (p.healT > 0) text('Đang băng bó... ' + p.healT.toFixed(1) + 's', VW / 2, VH / 2 + 46 * U, 15 * U, '#7dff9a');
-  // what lies at your feet
-  const it = nearestLoot();
-  if (it) {
-    const s = (touchOn ? 'NHẶT: ' : 'E: nhặt ') + lootName(it), w = textW(s, 16 * U) + 28 * U;
+  // what lies at your feet, or a jeep to get into
+  const it = p.phase === 'ground' ? nearestLoot() : null, car = p.phase === 'ground' && !it ? nearestCar(p) : null;
+  if (it || car) {
+    const s = it ? (touchOn ? 'NHẶT: ' : 'E: nhặt ') + lootName(it) : (touchOn ? 'NHẶT: lên xe jeep' : 'E: lên xe jeep'), w = textW(s, 16 * U) + 28 * U;
     panel(VW / 2 - w / 2, VH / 2 + 62 * U, w, 30 * U);
     text(s, VW / 2, VH / 2 + 77 * U, 16 * U, '#ffffff');
   }
-  if (!touchOn && S.t < 40) text('Chuột: nhìn · Chuột trái: bắn · Chuột phải: ngắm · R: nạp · E: nhặt · Q: băng · C: ngồi · M: bản đồ · P: dừng', VW / 2, VH - 6 * U - 46 * U, 12 * U, 'rgba(255,255,255,0.8)', 'center', 'normal');
+  if (p.phase === 'car' && p.car) {
+    const c = p.car, kmh = Math.round(Math.abs(c.sp) * 3.6), w = 180 * U, x = VW / 2 - w / 2, y = by - 70 * U;
+    panel(x, y, w, 56 * U, 0.6);
+    text(kmh + ' km/h', x + 14 * U, y + 18 * U, 20 * U, '#ffffff', 'left');
+    text(c.sp < -0.3 ? 'LÙI' : 'TIẾN', x + w - 14 * U, y + 18 * U, 13 * U, '#ffd23a', 'right');
+    ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(x + 14 * U, y + 38 * U, w - 28 * U, 6 * U);
+    const hf = c.hp / tune.car_hp; ctx.fillStyle = hf > 0.5 ? '#9fd36a' : hf > 0.25 ? '#ffb02e' : '#ff4040'; ctx.fillRect(x + 14 * U, y + 38 * U, (w - 28 * U) * hf, 6 * U);
+    if (!touchOn) text('W/S: ga, lùi · A/D: lái · Space: phanh · E: xuống xe', VW / 2, y - 14 * U, 13 * U, '#ffffff', 'center', 'normal');
+  }
+  if (!touchOn && S.t < 40 && p.phase === 'ground') text('Chuột: nhìn · Trái: bắn · Phải: ngắm · R: nạp · E: nhặt / lên xe · V: đổi góc nhìn · Q: băng · M: bản đồ', VW / 2, VH - 6 * U - 46 * U, 12 * U, 'rgba(255,255,255,0.8)', 'center', 'normal');
+}
+function drawScope(p) { // round glass, thick housing, fine cross with mil ticks and a range ladder, zoom and breath
+  const r = Math.min(VW, VH) * 0.44, cx = VW / 2, cy = VH / 2;
+  const g = ctx.createRadialGradient(cx, cy, r * 0.82, cx, cy, r * 1.02);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.85)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#050607'; ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.arc(cx, cy, r, 0, Math.PI * 2, true); ctx.fill();
+  ctx.strokeStyle = '#26292d'; ctx.lineWidth = r * 0.07; ctx.beginPath(); ctx.arc(cx, cy, r * 1.035, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = `bold ${Math.round(10 * U)}px ${FONT}`; ctx.textAlign = 'center';
+  ctx.fillText('ỐNG NGẮM · ' + S.scopeZ + 'x', cx, cy + r * 1.035 + 3 * U);
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx - r * 0.55, cy); ctx.moveTo(cx + r * 0.55, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy + r * 0.55); ctx.lineTo(cx, cy + r); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy - r * 0.55); ctx.stroke();
+  // mil ticks: one tick every 2 milliradians (a 1.8 m figure at 300 m spans 3 ticks)
+  const ppr = VH / (2 * Math.tan(camera.fov * Math.PI / 360)), mil = ppr * 0.001 * 2;
+  ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let k = 1; k * mil < r * 0.55; k++) { const s = k % 5 ? 3 : 6; for (const sg of [-1, 1]) { ctx.moveTo(cx + sg * k * mil, cy - s); ctx.lineTo(cx + sg * k * mil, cy + s); ctx.moveTo(cx - s, cy + sg * k * mil); ctx.lineTo(cx + s, cy + sg * k * mil); } }
+  ctx.stroke();
+  // drop marks for 200/300/400 m: where to hold for a standing target at that range
+  const v = tune.bullet_speed, gr = tune.bullet_gravity;
+  for (const R of [200, 300, 400]) {
+    const tt = R / v, drop = 0.5 * gr * tt * tt, y = cy + drop / R * ppr;
+    if (y - cy > r * 0.5) continue;
+    ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 10 * U, y); ctx.lineTo(cx + 10 * U, y); ctx.stroke();
+    ctx.fillStyle = '#000'; ctx.font = `bold ${Math.round(10 * U)}px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText(String(R / 100), cx + 13 * U, y + 3 * U);
+  }
+  circle(ctx, cx, cy, 2, '#d32f2f');
+  // the range to whatever sits under the cross
+  const d = viewDir(p.yaw, p.pitch), rng_ = rayWorld(camera.position.x, camera.position.y, camera.position.z, d[0], d[1], d[2], 900);
+  panel(cx + r * 0.62, cy + r * 0.62, 96 * U, 40 * U, 0.6);
+  text(rng_ >= 899 ? '--- m' : Math.round(rng_) + ' m', cx + r * 0.62 + 48 * U, cy + r * 0.62 + 14 * U, 15 * U, '#ffffff');
+  text('Z / lăn chuột: ' + S.scopeZ + 'x', cx + r * 0.62 + 48 * U, cy + r * 0.62 + 30 * U, 11 * U, '#cfd6e0', 'center', 'normal');
+  // breath: Shift steadies the scope until this empties
+  const bw = 120 * U, bx = cx - bw / 2, by = cy + r * 0.78;
+  panel(bx - 6, by - 18 * U, bw + 12, 30 * U, 0.6);
+  text(S.holdBreath ? 'Đang nín thở' : 'Shift: nín thở', cx, by - 6 * U, 11 * U, S.holdBreath ? '#7dff9a' : '#ffffff', 'center', 'normal');
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(bx, by + 3 * U, bw, 4 * U);
+  ctx.fillStyle = S.breath > 0.25 ? '#7dff9a' : '#ff8a7a'; ctx.fillRect(bx, by + 3 * U, bw * S.breath, 4 * U);
 }
 function drawMap(x, y, size, span, big) {
   const p = S.player, s = mapImg.width / (2 * HALF);
@@ -969,6 +1275,7 @@ function drawMap(x, y, size, span, big) {
     circle(ctx, qx, qy, 4 * U, '#ffd23a', '#000', 1);
   }
   if (big) for (const st of sites) { const [lx, ly] = to(st.x, st.z); text(st.name, lx, ly - 12 * U, 13 * U, '#ffffff'); }
+  for (const c of S.cars) if (!c.dead && (big || Math.hypot(c.x - p.x, c.z - p.z) < 160)) { const [cx, cy] = to(c.x, c.z); ctx.fillStyle = c.driver ? '#ff8a5a' : '#c8e06a'; ctx.fillRect(cx - 3 * U, cy - 2 * U, 6 * U, 4 * U); ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(cx - 3 * U, cy - 2 * U, 6 * U, 4 * U); }
   for (const h of S.heard) if (Math.hypot(h.x - p.x, h.z - p.z) < 200) { const [hx, hy] = to(h.x, h.z); circle(ctx, hx, hy, 3 * U, `rgba(255,80,60,${h.t / 1.2})`); }
   const [mx, my] = to(p.x, p.z);
   ctx.save(); ctx.translate(mx, my); ctx.rotate(-p.yaw);
@@ -995,7 +1302,11 @@ function drawFigures() {
     add(mk(false, 'rifle'), -5.4, 'Đối thủ', -0.9);
     add(mk(true, 'shotgun', true), -4.0, 'Có giáp, ngồi', -0.9);
     for (const [i, t] of ['pistol', 'rifle', 'shotgun', 'sniper'].entries()) { const m = new THREE.Mesh(GEO[t], lamV); m.rotation.y = Math.PI / 2; m.scale.setScalar(1.3); add(m, -2.3 + i * 1.35, GUNS[t].name, 0.6); }
-    for (const [i, t] of ['ammo', 'armor', 'band'].entries()) { const m = new THREE.Mesh(GEO[t], lamV); m.rotation.y = 0.5; m.scale.setScalar(1.6); add(m, -2.0 + i * 2, ['Hộp đạn', 'Áo giáp', 'Băng cứu thương'][i], -0.9); }
+    const jeep = new THREE.Group(); jeep.add(new THREE.Mesh(GEO.jeep, lamV)); for (const [wx, wz] of [[-0.98, -1.35], [0.98, -1.35], [-0.98, 1.35], [0.98, 1.35]]) { const w = new THREE.Mesh(GEO.wheel, lamV); w.position.set(wx, 0.44, wz); jeep.add(w); }
+    jeep.rotation.y = -2.2; jeep.scale.setScalar(0.55); add(jeep, 4.6, 'Xe jeep', -0.9);
+    const me = (() => { const c = makeChar(true, 'x'); c.phase = 'ground'; const g = charMesh(c); c.canopyM.visible = false; c.vestM.visible = false; c.gunM.geometry = GEO.sniper; c.flashM.visible = false; g.rotation.y = 0.5; return g; })();
+    add(me, 2.6, 'Bạn', -0.9);
+    for (const [i, t] of ['ammo', 'armor', 'band'].entries()) { const m = new THREE.Mesh(GEO[t], lamV); m.rotation.y = 0.5; m.scale.setScalar(1.6); add(m, -2.2 + i * 1.5, ['Hộp đạn', 'Áo giáp', 'Băng cứu thương'][i], -0.9); }
   }
   camera.position.set(0, 420.2, 1.2); camera.rotation.set(-0.06, 0, 0); camera.fov = 70; camera.updateProjectionMatrix();
   planeMesh.visible = zoneMesh.visible = false;
@@ -1007,10 +1318,10 @@ function drawFigures() {
 
 // ---- Scenes ------------------------------------------------------------------------------------------------
 const CONTROLS = [
-  'Chuột: nhìn · Chuột trái: bắn · Chuột phải: ngắm',
-  'WASD: đi · Shift: chạy · Space: nhảy · C: ngồi',
-  'E: nhặt · R: nạp đạn · 1 / 2: đổi súng · Q: băng bó',
-  'M: bản đồ · P / Esc: dừng · N: tắt tiếng',
+  'Chuột: nhìn · Chuột trái: bắn · Chuột phải: ngắm · V: đổi góc nhìn sau lưng / thứ nhất',
+  'WASD: đi · Shift: chạy (khi ngắm tỉa: nín thở) · Space: nhảy · C: ngồi',
+  'E: nhặt đồ, lên / xuống xe jeep · R: nạp đạn · 1 / 2: đổi súng · Q: băng bó',
+  'Ống ngắm: Z hoặc lăn chuột đổi 4x / 6x / 8x · M: bản đồ · P: dừng · N: tắt tiếng',
   'Điện thoại cầm ngang: cần đi bên trái, kéo bên phải để nhìn',
 ];
 const scenes = {
@@ -1023,7 +1334,7 @@ const scenes = {
     hud() {
       ctx.fillStyle = 'rgba(8,10,20,0.45)'; ctx.fillRect(0, 0, VW, VH);
       text('ĐẢO SINH TỒN', VW / 2, VH * 0.2, 60 * U, '#ffd23a');
-      text(`Nhảy dù · Nhặt súng · Chạy bo · Người cuối cùng thắng · 1 bạn và ${tune.bots} đối thủ máy`, VW / 2, VH * 0.2 + 50 * U, 17 * U, '#ffffff', 'center', 'normal');
+      text(`Rừng thông mùa tuyết · Nhảy dù · Bắn tỉa · Lái jeep · ${tune.bots + 1} người, chỉ 1 người sống sót`, VW / 2, VH * 0.2 + 50 * U, 17 * U, '#ffffff', 'center', 'normal');
       CONTROLS.forEach((c, i) => text(c, VW / 2, VH * 0.2 + 100 * U + i * 26 * U, 16 * U, '#e8ecf4', 'center', 'normal'));
       if (Math.floor(titleT * 2) % 2) text('Nhấn Enter, bấm chuột hoặc chạm để vào trận', VW / 2, VH * 0.2 + 250 * U, 20 * U, '#ffe9a0');
     },
@@ -1055,9 +1366,9 @@ const scenes = {
       else {
         text('BẠN ĐÃ BỊ HẠ', VW / 2, VH * 0.28, 48 * U, '#ff5a4a');
         text(`Hạng #${S.rank} / ${total}`, VW / 2, VH * 0.28 + 52 * U, 28 * U, '#ffffff');
-        text(p.killer ? `Bởi ${p.killer.name} · ${GUNS[p.killGun].name}` : 'Chết ngoài vòng bo', VW / 2, VH * 0.28 + 88 * U, 17 * U, '#e8ecf4', 'center', 'normal');
+        text(p.killer ? `Bởi ${p.killer.name} · ${GUNS[p.killGun || 'fist'].name}` : 'Chết ngoài vòng bo', VW / 2, VH * 0.28 + 88 * U, 17 * U, '#e8ecf4', 'center', 'normal');
       }
-      text(`Hạ gục: ${p.kills} · Sống được ${fmtT(S.t)}`, VW / 2, VH * 0.28 + 120 * U, 18 * U, '#e8ecf4', 'center', 'normal');
+      text(`Hạ gục: ${p.kills} · Sống được ${fmtT(S.t)} · ${viewMode === 'tpp' ? 'Góc sau lưng' : 'Góc thứ nhất'}`, VW / 2, VH * 0.28 + 120 * U, 18 * U, '#e8ecf4', 'center', 'normal');
       text('Enter / bấm chuột: trận mới', VW / 2, VH * 0.28 + 170 * U, 20 * U, '#ffe9a0');
     },
   },
